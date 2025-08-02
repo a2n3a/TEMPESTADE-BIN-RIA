@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEMPESTADE BINÁRIA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Source+Code+Pro:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Source Code Pro', monospace;
+            background-color: #0a0e17;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        
+        .header-font {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .code-block {
+            background-color: #1e1e2e;
+            border-left: 4px solid #4ade80;
+            font-family: 'Source Code Pro', monospace;
+        }
+        
+        .terminal-effect {
+            position: relative;
+        }
+        
+        .terminal-effect::before {
+            content: ">";
+            position: absolute;
+            left: -20px;
+            color: #4ade80;
+        }
+        
+        @keyframes flicker {
+            0% { opacity: 0.8; }
+            50% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+        
+        .signal-flicker {
+            animation: flicker 2s infinite;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #1e293b;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #38bdf8;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <div class="bg-gradient-to-r from-blue-900/50 to-cyan-900/50 backdrop-blur-sm rounded-xl p-6 border border-cyan-500/30 shadow-lg shadow-cyan-500/20 mb-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex-1">
+                    <h1 class="header-font text-3xl md:text-4xl text-cyan-400 mb-2">TEMPESTADE BINÁRIA</h1>
+                    <p class="text-cyan-200 mb-4">Uma tempestade solar corrompeu os satélites da rede global.</p>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-full bg-gray-800 rounded-full h-2.5">
+                            <div class="progress-fill h-2.5 rounded-full" style="width: 30%" id="signal-strength"></div>
+                        </div>
+                        <span class="text-xs text-gray-300" id="signal-percentage">30%</span>
+                    </div>
+                    <div class="terminal-effect text-sm text-gray-300 italic">
+                        Para restaurar os sinais, é preciso navegar por sistemas protegidos com códigos vetoriais em Java.
+                    </div>
+                </div>
+                <div class="flex-shrink-0">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ce7464d2-5f1f-4312-adb4-fa60b949d9cb.png" alt="Pixel art portrait of Aurora, female network engineer with short blue hair wearing a headset, with satellites and digital interfaces in background" class="w-32 h-32 md:w-40 md:h-40 rounded-full border-2 border-cyan-500 object-cover">
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gray-900/80 backdrop-blur-sm rounded-xl p-6 border border-gray-700 shadow-lg mb-8" id="character-panel">
+            <div class="flex items-start gap-4">
+                <div class="bg-cyan-900/20 p-2 rounded-lg flex-shrink-0">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4c71adf0-6512-4ce5-b031-c5cd643c0b31.png" alt="Close-up of Aurora's face showing determination as she types on a holographic keyboard" class="w-12 h-12 rounded">
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="font-bold text-cyan-400">AURORA</span>
+                        <span class="text-xs bg-cyan-900/50 px-2 py-0.5 rounded">ESPECIALISTA EM COMUNICAÇÕES</span>
+                    </div>
+                    <div class="terminal-effect text-sm" id="character-dialogue">
+                        Sistemas vitais estão falhando! Precisamos estabilizar os vetores de transmissão antes que os satélites sejam perdidos. Cada desafio resolvido reforçará o sinal.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-black/40 backdrop-blur-sm rounded-xl p-6 border border-gray-700 shadow-lg mb-8" id="question-container">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="header-font text-xl text-cyan-300">DESAFIO #<span id="question-number">1</span></h2>
+                <span class="text-xs bg-gray-700 px-2 py-1 rounded">VETORES JAVA</span>
+            </div>
+            
+            <div id="current-question">
+                <!-- Question will be injected here -->
+            </div>
+            
+            <div class="mb-4 code-block p-4 rounded-lg overflow-x-auto" id="code-sample">
+                <!-- Code samples will be injected here -->
+            </div>
+            
+            <div id="options-container">
+                <!-- Options will be injected here -->
+            </div>
+            
+            <button id="submit-btn" class="mt-4 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-md transition font-medium disabled:bg-gray-600 disabled:cursor-not-allowed" disabled>
+                CONFIRMAR RESPOSTA
+            </button>
+            
+            <div id="feedback" class="mt-4 hidden p-3 rounded-md"></div>
+        </div>
+
+        <div class="bg-gray-900/80 backdrop-blur-sm rounded-xl p-6 border border-gray-700 shadow-lg" id="status-panel">
+            <h2 class="header-font text-lg text-gray-300 mb-3">STATUS DO SISTEMA</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+                    <div class="text-xs text-gray-400 mb-1">TRANSMISSÃO</div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-yellow-500 animate-pulse"></div>
+                        <div class="text-sm font-mono signal-flicker">INTERMITENTE</div>
+                    </div>
+                </div>
+                <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+                    <div class="text-xs text-gray-400 mb-1">DESAFIOS</div>
+                    <div class="text-sm font-mono"><span id="completed-count">0</span>/5</div>
+                </div>
+                <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+                    <div class="text-xs text-gray-400 mb-1">ERROS</div>
+                    <div class="text-sm font-mono"><span id="error-count">0</span></div>
+                </div>
+                <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
+                    <div class="text-xs text-gray-400 mb-1">NÍVEL DE CRISE</div>
+                    <div class="text-sm font-mono text-red-400" id="crisis-level">MODERADO</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            currentQuestion: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            totalQuestions: 5,
+            signalStrength: 30,
+            crisisLevels: ['CRÍTICO', 'ALTO', 'MODERADO', 'BAIXO', 'ESTÁVEL']
+        };
+        
+        // Questions data
+        const questions = [
+            {
+                question: "Como declaramos corretamente um vetor de inteiros em Java?",
+                code: `// Qual destas declarações está correta?\n\nA) int array[10];\nB) int[] array = new int[10];\nC) Array<Integer> array = new Array(10);\nD) int array = [10];`,
+                options: [
+                    { text: "A) int array[10];", correct: false },
+                    { text: "B) int[] array = new int[10];", correct: true },
+                    { text: "C) Array<Integer> array = new Array(10);", correct: false },
+                    { text: "D) int array = [10];", correct: false }
+                ],
+                explanation: "Em Java, a forma correta de declarar um vetor é usando <code>tipo[] nome = new tipo[tamanho]</code>. A opção B segue esta sintaxe corretamente."
+            },
+            {
+                question: "Como inicializamos um vetor com valores específicos?",
+                code: `// Qual destas inicializações está correta?\n\nA) int[] v = {1, 2, 3};\nB) int[] v = new int[](1, 2, 3);\nC) int[3] v = {1, 2, 3};\nD) int v = [1, 2, 3];`,
+                options: [
+                    { text: "A) int[] v = {1, 2, 3};", correct: true },
+                    { text: "B) int[] v = new int[](1, 2, 3);", correct: false },
+                    { text: "C) int[3] v = {1, 2, 3};", correct: false },
+                    { text: "D) int v = [1, 2, 3];", correct: false }
+                ],
+                explanation: "A sintaxe correta para inicialização direta é <code>tipo[] nome = {valores}</code>. O tamanho é inferido automaticamente."
+            },
+            {
+                question: "Qual método retorna o tamanho de um vetor?",
+                code: `int[] numeros = new int[5];\n\n// Como obter o tamanho do vetor?`,
+                options: [
+                    { text: "numeros.length()", correct: false },
+                    { text: "numeros.size", correct: false },
+                    { text: "numeros.length", correct: true },
+                    { text: "numeros.getSize()", correct: false }
+                ],
+                explanation: "Em Java, vetores têm uma propriedade <code>length</code> (não um método) que retorna seu tamanho."
+            },
+            {
+                question: "Como copiamos um vetor para outro?",
+                code: `int[] origem = {1, 2, 3};\nint[] destino = new int[3];\n\n// Como copiar os elementos?`,
+                options: [
+                    { text: "destino = origem.clone();", correct: true },
+                    { text: "destino = origem;", correct: false },
+                    { text: "destino.copy(origem);", correct: false },
+                    { text: "Arrays.copy(destino, origem);", correct: false }
+                ],
+                explanation: "O método <code>clone()</code> cria uma cópia superficial do vetor. Atribuição direta apenas cria uma referência."
+            },
+            {
+                question: "Como redimensionamos um vetor em Java?",
+                code: `int[] vetor = {1, 2, 3};\n\n// Como aumentar seu tamanho?`,
+                options: [
+                    { text: "vetor.resize(10);", correct: false },
+                    { text: "vetor = Arrays.resize(vetor, 10);", correct: false },
+                    { text: "Arrays.copyOf(vetor, 10);", correct: false },
+                    { text: "vetor = Arrays.copyOf(vetor, 10);", correct: true }
+                ],
+                explanation: "Vetores em Java têm tamanho fixo. Para 'redimensionar', precisamos criar um novo vetor com <code>Arrays.copyOf()</code>."
+            }
+        ];
+        
+        // DOM elements
+        const questionNumberEl = document.getElementById('question-number');
+        const currentQuestionEl = document.getElementById('current-question');
+        const codeSampleEl = document.getElementById('code-sample');
+        const optionsContainerEl = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const feedbackEl = document.getElementById('feedback');
+        const characterDialogueEl = document.getElementById('character-dialogue');
+        const signalStrengthEl = document.getElementById('signal-strength');
+        const signalPercentageEl = document.getElementById('signal-percentage');
+        const completedCountEl = document.getElementById('completed-count');
+        const errorCountEl = document.getElementById('error-count');
+        const crisisLevelEl = document.getElementById('crisis-level');
+        
+        // Initialize game
+        function initGame() {
+            loadQuestion(0);
+            updateStatus();
+        }
+        
+        // Load question
+        function loadQuestion(index) {
+            gameState.currentQuestion = index;
+            const question = questions[index];
+            
+            questionNumberEl.textContent = index + 1;
+            currentQuestionEl.innerHTML = `<p class="text-gray-100">${question.question}</p>`;
+            codeSampleEl.textContent = question.code;
+            
+            optionsContainerEl.innerHTML = '';
+            question.options.forEach((option, i) => {
+                const optionEl = document.createElement('button');
+                optionEl.className = 'w-full text-left mb-2 p-3 bg-gray-800 hover:bg-gray-700 rounded-md border border-gray-700 transition';
+                optionEl.innerHTML = option.text;
+                optionEl.addEventListener('click', () => selectOption(optionEl, i));
+                optionsContainerEl.appendChild(optionEl);
+            });
+            
+            submitBtn.disabled = true;
+            feedbackEl.classList.add('hidden');
+        }
+        
+        // Select option
+        let selectedOptionIndex = null;
+        function selectOption(optionEl, index) {
+            // Remove selection from all options
+            document.querySelectorAll('#options-container button').forEach(btn => {
+                btn.classList.remove('bg-blue-900', 'border-blue-500');
+            });
+            
+            // Add selection to clicked option
+            optionEl.classList.add('bg-blue-900', 'border-blue-500');
+            selectedOptionIndex = index;
+            submitBtn.disabled = false;
+        }
+        
+        // Check answer
+        submitBtn.addEventListener('click', checkAnswer);
+        function checkAnswer() {
+            if (selectedOptionIndex === null) return;
+            
+            const question = questions[gameState.currentQuestion];
+            const isCorrect = question.options[selectedOptionIndex].correct;
+            
+            if (isCorrect) {
+                gameState.correctAnswers++;
+                gameState.signalStrength = Math.min(gameState.signalStrength + 15, 100);
+                feedbackEl.className = 'mt-4 p-3 rounded-md bg-green-900/50 border border-green-500';
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-green-400">✓ TRANSMISSÃO ESTABILIZADA!</div>
+                    <div class="mt-2 text-sm">${question.explanation}</div>
+                `;
+                
+                // Aurora's reaction
+                characterDialogueEl.innerHTML = `Ótimo trabalho! O sinal está ficando mais forte. ${gameState.correctAnswers < gameState.totalQuestions ? 'Precisamos continuar.' : 'Você conseguiu!'}`;
+            } else {
+                gameState.wrongAnswers++;
+                gameState.signalStrength = Math.max(gameState.signalStrength - 10, 0);
+                feedbackEl.className = 'mt-4 p-3 rounded-md bg-red-900/50 border border-red-500';
+                feedbackEl.innerHTML = `
+                    <div class="font-bold text-red-400">× INTERFERÊNCIA DETECTADA!</div>
+                    <div class="mt-2 text-sm">${question.explanation}</div>
+                `;
+                
+                // Aurora's reaction
+                characterDialogueEl.innerHTML = `Falha na transmissão! A tempestade está ganhando força. ${gameState.wrongAnswers > 2 ? 'Estamos em perigo!' : ''}`;
+            }
+            
+            feedbackEl.classList.remove('hidden');
+            updateStatus();
+            
+            // Move to next question or end game
+            setTimeout(() => {
+                if (gameState.currentQuestion < gameState.totalQuestions - 1) {
+                    loadQuestion(gameState.currentQuestion + 1);
+                } else {
+                    endGame();
+                }
+            }, 2000);
+        }
+        
+        // Update game status
+        function updateStatus() {
+            signalStrengthEl.style.width = `${gameState.signalStrength}%`;
+            signalPercentageEl.textContent = `${gameState.signalStrength}%`;
+            completedCountEl.textContent = gameState.correctAnswers;
+            errorCountEl.textContent = gameState.wrongAnswers;
+            
+            // Update crisis level based on signal strength
+            let crisisIndex;
+            if (gameState.signalStrength <= 20) crisisIndex = 0;
+            else if (gameState.signalStrength <= 40) crisisIndex = 1;
+            else if (gameState.signalStrength <= 60) crisisIndex = 2;
+            else if (gameState.signalStrength <= 80) crisisIndex = 3;
+            else crisisIndex = 4;
+            
+            crisisLevelEl.textContent = gameState.crisisLevels[crisisIndex];
+            crisisLevelEl.className = `text-sm font-mono ${
+                crisisIndex <= 1 ? 'text-red-400' : 
+                crisisIndex === 2 ? 'text-yellow-400' : 
+                crisisIndex === 3 ? 'text-blue-400' : 'text-green-400'
+            }`;
+        }
+        
+        // End game
+        function endGame() {
+            currentQuestionEl.innerHTML = `
+                <h3 class="text-xl font-bold mb-4 text-center ${gameState.signalStrength > 50 ? 'text-green-400' : 'text-red-400'}">
+                    ${gameState.signalStrength > 50 ? 'MISSÃO CUMPRIDA!' : 'FALHA NA TRANSMISSÃO'}
+                </h3>
+                <div class="text-center mb-6">
+                    <p>Sinal final: <span class="font-bold">${gameState.signalStrength}%</span></p>
+                    <p>Desafios completados: <span class="font-bold">${gameState.correctAnswers}/${gameState.totalQuestions}</span></p>
+                    <p>Nível de crise: <span class="font-bold ${gameState.signalStrength > 50 ? 'text-green-400' : 'text-red-400'}">${gameState.signalStrength > 50 ? 'ESTÁVEL' : 'CRÍTICO'}</span></p>
+                </div>
+                <button onclick="initGame()" class="w-full py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-md transition font-medium">
+                    REINICIAR MISSÃO
+                </button>
+            `;
+            
+            codeSampleEl.textContent = gameState.signalStrength > 50 
+                ? "// SISTEMA RESTAURADO\n// TODOS OS SATÉLITES ONLINE\n// TRANSMISSÕES GLOBAIS ESTÁVEIS"
+                : "// ERRO: SINAL PERDIDO\n// SATÉLITES INOPERANTES\n// FALHA EM CASCATA DETECTADA";
+                
+            optionsContainerEl.innerHTML = '';
+            submitBtn.classList.add('hidden');
+            
+            // Aurora's final message
+            characterDialogueEl.innerHTML = gameState.signalStrength > 50 
+                ? "Você salvou o sistema! Os satélites estão estáveis e o mundo está seguro... por enquanto."
+                : "A tempestade nos derrotou... O apagão global é inevitável. Mas podemos tentar novamente.";
+        }
+        
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
+
+
+
